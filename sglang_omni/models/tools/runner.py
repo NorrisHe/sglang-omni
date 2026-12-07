@@ -42,4 +42,9 @@ class ToolRunner:
         return ToolResponse(id=call.id, name=call.name, response=response)
 
     async def respond_all(self, calls: list[ToolCall]) -> list[ToolResponse]:
-        return [await self.respond(call) for call in calls]
+        """Run calls in one chunk concurrently and return responses in call order.
+
+        Follows parallel tool-calling semantics: calls within a single chunk are
+        assumed to be independent; order-dependent calls belong in separate turns.
+        """
+        return list(await asyncio.gather(*(self.respond(call) for call in calls)))
